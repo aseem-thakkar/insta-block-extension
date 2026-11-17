@@ -23,8 +23,6 @@
       html, body {
         overflow-x: hidden !important;
         overflow-x: clip !important;
-      }
-      * {
         overscroll-behavior-x: none !important;
       }
       @media (max-width: 767px) {

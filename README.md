@@ -6,8 +6,8 @@ and
 block suggested videos at the end of videos on youtube too
 
 
-Instagram page-level horizontal overflow and overscroll are disabled.
-Vertical scrolling and horizontal post carousel gestures are left alone.
+Instagram page-level horizontal overflow and overscroll chaining are
+disabled without affecting nested horizontal carousels.
 
 
 On mobile (e.g. Orion on iOS) the immersive Reels viewer is also locked:
