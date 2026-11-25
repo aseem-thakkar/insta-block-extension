@@ -5,6 +5,9 @@ Chrome extension to block 'suggested posts' on Instagram
 and
 block suggested videos at the end of videos on youtube too
 
+On YouTube's Subscriptions page, the "Latest" and "Most relevant" sections
+are hidden.
+
 
 Instagram page-level horizontal overflow and overscroll chaining are
 disabled without affecting nested horizontal carousels.

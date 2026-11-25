@@ -1,5 +1,7 @@
 // content.js
 (function () {
+  if (window.__igExtContentLoaded) return;
+  window.__igExtContentLoaded = true;
   const HIDE_CLASS = '__ig_ext_hidden__';
 
 
@@ -12,6 +14,13 @@
   const styleTag = document.createElement('style');
   styleTag.textContent = `.${HIDE_CLASS} { display: none !important; }`;
   (document.head || document.documentElement).appendChild(styleTag);
+
+  // YouTube can rebuild <head> while it boots; make sure our rule survives.
+  const ensureStyleTag = () => {
+    if (!styleTag.isConnected) {
+      (document.head || document.documentElement).appendChild(styleTag);
+    }
+  };
 
 
   const IS_INSTAGRAM = location.hostname.includes('instagram.com');
@@ -344,6 +353,49 @@
     });
   };
 
+  // Section headings on the subscriptions feed. Only the first group is
+  // hidden; the others are listed so we can tell where one section ends
+  // and the next begins when climbing out of a heading.
+  const YT_HIDDEN_HEADINGS = new Set(['latest', 'most relevant']);
+  const YT_SECTION_HEADINGS = new Set([
+    'shorts', 'most relevant', 'latest', 'today', 'yesterday',
+    'this week', 'this month', 'last week', 'last month'
+  ]);
+  const YT_CLIMB_STOP = /^(YTD-BROWSE|YTD-TWO-COLUMN-BROWSE-RESULTS-RENDERER|YTD-SECTION-LIST-RENDERER|YTD-APP|YTD-PAGE-MANAGER|BODY|HTML)$/;
+
+  const headingText = (el) =>
+    (el.children.length === 0 ? el.textContent : '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  const hideYouTubeSubscriptionSections = () => {
+    if (location.pathname !== '/feed/subscriptions') return;
+
+    const root = document.querySelector('ytd-browse[page-subtype="subscriptions"]') ||
+      document.querySelector('ytd-browse') || document.body;
+
+    // Collect every heading-looking leaf element on the page.
+    const headings = [];
+    root.querySelectorAll('*').forEach(el => {
+      if (el.children.length) return;
+      const t = headingText(el);
+      if (YT_SECTION_HEADINGS.has(t)) headings.push({ el, t });
+    });
+
+    headings.forEach(({ el, t }) => {
+      if (!YT_HIDDEN_HEADINGS.has(t)) return;
+      // Climb as far as possible while the ancestor still contains only
+      // this one section heading, so we remove the whole section
+      // (heading + videos + "Show more") and nothing else.
+      let section = el;
+      while (section.parentElement && !YT_CLIMB_STOP.test(section.parentElement.tagName)) {
+        const parent = section.parentElement;
+        const count = headings.filter(h => parent.contains(h.el)).length;
+        if (count > 1 || parent.id === 'primary' || parent.id === 'contents') break;
+        section = parent;
+      }
+      if (section !== el) hide(section);
+    });
+  };
+
   // ------------------------------------------------------------------
   // Mobile Reels: disable swipe-up / swipe-down paging
   //
@@ -594,6 +646,7 @@
   };
 
   const processPage = () => {
+    ensureStyleTag();
     console.log('Running processPage...');
 
     if (IS_INSTAGRAM) {
@@ -643,6 +696,7 @@
 
     if (IS_YOUTUBE) {
       hideYouTubeEndScreenSuggestions();
+      hideYouTubeSubscriptionSections();
     }
   };
 
