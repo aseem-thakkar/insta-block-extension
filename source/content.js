@@ -40,6 +40,17 @@
     `;
   }
 
+  // BuddyBoardGames: hide the in-room "Buy us a coffee" / ad banner row.
+  if (location.hostname.endsWith('buddyboardgames.com')) {
+    styleTag.textContent += `
+      #room-gameplay-ad-row,
+      .bbg-inroom-ads-root,
+      .bbg-inroom-ad-banner-wrap {
+        display: none !important;
+      }
+    `;
+  }
+
   if (IS_INSTAGRAM) {
     styleTag.textContent += `
       html, body {
