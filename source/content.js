@@ -27,6 +27,19 @@
   const IS_YOUTUBE = location.hostname.includes('youtube.com');
 
 
+  // YouTube: hide the "Home" entry in the left sidebar, both the
+  // expanded guide and the collapsed mini guide. Matched by href so it
+  // doesn't depend on the UI language. YouTube writes the link either as
+  // "/" or as the absolute "https://www.youtube.com/", so match both.
+  if (IS_YOUTUBE) {
+    styleTag.textContent += `
+      ytd-guide-entry-renderer:has(> a#endpoint:is([href="/"], [href$="youtube.com/"])),
+      ytd-mini-guide-entry-renderer:has(> a#endpoint:is([href="/"], [href$="youtube.com/"])) {
+        display: none !important;
+      }
+    `;
+  }
+
   if (IS_INSTAGRAM) {
     styleTag.textContent += `
       html, body {
